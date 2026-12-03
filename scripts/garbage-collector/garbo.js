@@ -20532,7 +20532,7 @@ function checkGithubVersion() {
       // Query GitHub for latest release commit
       var gitBranches = JSON.parse(gitData);
       var releaseSHA = (_gitBranches$find = gitBranches.find(branchInfo => branchInfo.name === "release")) === null || _gitBranches$find === void 0 || (_gitBranches$find = _gitBranches$find.commit) === null || _gitBranches$find === void 0 ? void 0 : _gitBranches$find.sha;
-      kolmafia.print(`Local Version: ${localSHA} (built from ${"main"}@${"ade3473f4f09d28a9b3ae29b3ce557b79b2e29ce"})`);
+      kolmafia.print(`Local Version: ${localSHA} (built from ${"main"}@${"08391d31b035a1b30f531624de3191733a61b44e"})`);
       if (releaseSHA === localSHA) {
         kolmafia.print("Garbo is up to date!", HIGHLIGHT);
       } else if (releaseSHA === undefined) {
@@ -28834,7 +28834,7 @@ function stillsuitBonus() {
 
 var famExpValue = new Map([[$familiar`Chest Mimic`, () => $familiar`Chest Mimic`.experience < mimicExperienceNeeded(true) ? MEAT_TARGET_MULTIPLIER() * get$2("valueOfAdventure") / 50 : 0], [$familiar`Pocket Professor`, () => $familiar`Pocket Professor`.experience < 400 && (!get$2("_thesisDelivered") || !globalOptions.ascend) ? 11 * get$2("valueOfAdventure") / 200 : 0], [$familiar`Grey Goose`, () => $familiar`Grey Goose`.experience < 400 && (!get$2("_meatifyMatterUsed") || !globalOptions.ascend) ? experienceChargingValue($familiar`Grey Goose`, "free") : 0]]);
 function freeFightOutfit() {
-  var _options$familiarOpti;
+  var _MonodentOfTheSea$wav, _options$familiarOpti;
   var spec = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : {};
   var adventure = arguments.length > 1 ? arguments[1] : undefined;
   var options = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : {};
@@ -28859,7 +28859,7 @@ function freeFightOutfit() {
     if (wanderTarget.useFeesh) outfit.equip($item`Monodent of the Sea`);
   }
   if (location.environment === "underwater") outfit.modifier.push("+sea");
-  if (waveZone() === location && !have$R($effect`Fishy`)) {
+  if (((_MonodentOfTheSea$wav = waveZone()) === null || _MonodentOfTheSea$wav === void 0 ? void 0 : _MonodentOfTheSea$wav.id) === location.id && !have$R($effect`Fishy`)) {
     outfit.equip($item`Monodent of the Sea`);
   }
   var requiredFamiliar = outfit.familiar;
