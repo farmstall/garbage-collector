@@ -18670,7 +18670,7 @@ function isQuickCombat() {
 }
 
 /** Reward data maintained by tools/updateSocp.mts. */
-// SoCP drop list updated 30 November 2026
+// SoCP drop list updated 6 December 2026
 var dailySpecials = {
   "Five": {
     "min": 10,
@@ -18685,7 +18685,7 @@ var dailySpecials = {
   "Three": {
     "min": 501,
     "max": 1500,
-    "items": ["C.B.F.G.", "ChibiBuddy™ (off)", "Crimbuccaneer premium booty sack", "Crimbuccaneer squirtblunderbuss", "Elf Guard honor present", "Elf Guard squirtgun", "Fuzzby", "Satan hat", "antique nutcracker beard", "antique nutcracker boots", "antique nutcracker cape", "antique nutcracker drumstick", "antique nutcracker epaulets", "antique nutcracker hat", "antique nutcracker pants", "antique nutcracker sword", "antique nutcracker waistcoat", "augmented-reality shades", "biomechanical crimborg helmet", "biomechanical crimborg leg armor", "candy egg deviler", "cheerful Crimbo sweater", "cheerful pajama pants", "crystal belt buckle", "depleted Crimbonium football helmet", "dusty Crimbo crate", "electronic dulcimer pants", "elven tambourine", "fitness wristband", "golden fleece", "lucky napkin", "miniature goose mask", "nylon Christmas stockings", "portable steam unit", "roboduck-on-a-string", "saffron antaravasaka", "snow belly", "snow hat", "snow pants", "sucker hakama", "sucker kabuto", "sucker tachi", "tinsel orb"]
+    "items": ["C.B.F.G.", "ChibiBuddy™ (off)", "Crimbuccaneer premium booty sack", "Crimbuccaneer squirtblunderbuss", "Elf Guard honor present", "Elf Guard squirtgun", "Fuzzby", "Satan hat", "antique nutcracker beard", "antique nutcracker boots", "antique nutcracker cape", "antique nutcracker drumstick", "antique nutcracker epaulets", "antique nutcracker hat", "antique nutcracker pants", "antique nutcracker sword", "antique nutcracker waistcoat", "augmented-reality shades", "biomechanical crimborg helmet", "biomechanical crimborg leg armor", "candy egg deviler", "cheerful Crimbo sweater", "cheerful pajama pants", "crystal belt buckle", "depleted Crimbonium football helmet", "dusty Crimbo crate", "electronic dulcimer pants", "elven tambourine", "fitness wristband", "golden fleece", "lucky napkin", "miniature goose mask", "nylon Christmas stockings", "portable steam unit", "roboduck-on-a-string", "saffron antaravasaka", "snow belly", "snow hat", "snow pants", "sucker hakama", "sucker kabuto", "sucker tachi", "tinsel orb", "carnivorous potted plant", "string of Crimbo lights"]
   },
   "Two": {
     "min": 1501,
@@ -18695,7 +18695,7 @@ var dailySpecials = {
   "One": {
     "min": 2501,
     "max": 3000,
-    "items": ["Carol of the Bulls", "Carol of the Hells", "Carol of the Thrills", "Crimbot ROM: Mathematical Precision", "Crimbot ROM: Rapid Prototyping", "Crimbot ROM: Ruthless Efficiency", "Rethinking Candy", "The Journal of Mime Science Vol. 1", "The Journal of Mime Science Vol. 2", "The Journal of Mime Science Vol. 3", "The Journal of Mime Science Vol. 4", "The Journal of Mime Science Vol. 5", "The Journal of Mime Science Vol. 6", "Tickle-Me Emilio", "tiny plastic sword", "warbear requisition box", "Elf Guard temporary (permanent) tattoo"]
+    "items": ["Carol of the Bulls", "Carol of the Hells", "Carol of the Thrills", "Crimbot ROM: Mathematical Precision", "Crimbot ROM: Rapid Prototyping", "Crimbot ROM: Ruthless Efficiency", "Rethinking Candy", "The Journal of Mime Science Vol. 1", "The Journal of Mime Science Vol. 2", "The Journal of Mime Science Vol. 3", "The Journal of Mime Science Vol. 4", "The Journal of Mime Science Vol. 5", "The Journal of Mime Science Vol. 6", "Tickle-Me Emilio", "tiny plastic sword", "warbear requisition box", "Elf Guard temporary (permanent) tattoo", "Crimbuccaneer tattoo gift certificate"]
   }
 };
 
@@ -20532,7 +20532,7 @@ function checkGithubVersion() {
       // Query GitHub for latest release commit
       var gitBranches = JSON.parse(gitData);
       var releaseSHA = (_gitBranches$find = gitBranches.find(branchInfo => branchInfo.name === "release")) === null || _gitBranches$find === void 0 || (_gitBranches$find = _gitBranches$find.commit) === null || _gitBranches$find === void 0 ? void 0 : _gitBranches$find.sha;
-      kolmafia.print(`Local Version: ${localSHA} (built from ${"main"}@${"08391d31b035a1b30f531624de3191733a61b44e"})`);
+      kolmafia.print(`Local Version: ${localSHA} (built from ${"main"}@${"238499acb0bde7654afa296f30adfa2917d4b83f"})`);
       if (releaseSHA === localSHA) {
         kolmafia.print("Garbo is up to date!", HIGHLIGHT);
       } else if (releaseSHA === undefined) {
@@ -20944,10 +20944,14 @@ function marginalFamWeightValue() {
 function mainStatLevel(level) {
   return (level - 1) ** 2 + 4;
 }
-var expectedDropValue = monster => sum(kolmafia.itemDropsArray(monster), _ref7 => {
-  var drop = _ref7.drop,
-    rate = _ref7.rate;
-  return rate / 100 * garboValue(drop);
+var expectedItemDropValue = monster => sum(kolmafia.itemDropsArray(monster).filter(_ref7 => {
+  var rate = _ref7.rate,
+    type = _ref7.type;
+  return rate > 0 && rate < 100 && type !== "f";
+}), _ref8 => {
+  var drop = _ref8.drop,
+    rate = _ref8.rate;
+  return rate / 100 * garboValue(drop) / 100;
 });
 
 var DISABLE_HINT = "To stop garbo borrowing from a clan stash, set 'garbo_stashClan' to 'none'.";
@@ -21897,8 +21901,8 @@ var FarmingStrategySkeleton = /*#__PURE__*/function () {
         var _ref4 = _slicedToArray(_ref3, 2),
           monster = _ref4[0],
           monsterWeight = _ref4[1];
-        return monsterWeight * expectedDropValue(monster);
-      }) / 100;
+        return monsterWeight * expectedItemDropValue(monster);
+      });
     }
   }, {
     key: "meatDropValue",
@@ -24046,20 +24050,21 @@ function swordItemDropObjective(farmingItemDropValue) {
   if (!copiedMonster) return {
     valuePerItemDrop: farmingItemDropValue
   };
-  var positiveRateDrops = kolmafia.itemDropsArray(copiedMonster).filter(_ref => {
-    var rate = _ref.rate;
-    return rate > 0;
+  var boostableDrops = kolmafia.itemDropsArray(copiedMonster).filter(_ref => {
+    var rate = _ref.rate,
+      type = _ref.type;
+    return rate > 0 && rate < 100 && type !== "f";
   });
-  if (!positiveRateDrops.length) return {
+  if (!boostableDrops.length) return {
     valuePerItemDrop: 0
   };
-  var _maxBy = maxBy(positiveRateDrops, _ref2 => {
+  var _maxBy = maxBy(boostableDrops, _ref2 => {
       var drop = _ref2.drop;
       return garboValue(drop);
     }),
     mostValuableItemRate = _maxBy.rate;
   return {
-    valuePerItemDrop: expectedDropValue(copiedMonster),
+    valuePerItemDrop: expectedItemDropValue(copiedMonster),
     maximumItemDrop: Math.ceil(100 * (100 / mostValuableItemRate - 1))
   };
 }
@@ -24068,8 +24073,10 @@ function swordDropValue(itemDrop) {
   if (!copiedMonster) return 0;
   return sum(kolmafia.itemDropsArray(copiedMonster), _ref3 => {
     var rate = _ref3.rate,
-      drop = _ref3.drop;
-    return clamp(rate * (100 + itemDrop) / 100, 0, 100) * garboValue(drop) / 100;
+      drop = _ref3.drop,
+      type = _ref3.type;
+    var adjustedRate = type === "f" ? rate : rate * (100 + itemDrop) / 100;
+    return clamp(adjustedRate, 0, 100) * garboValue(drop) / 100;
   });
 }
 
@@ -28858,6 +28865,7 @@ function freeFightOutfit() {
     }
     if (wanderTarget.useFeesh) outfit.equip($item`Monodent of the Sea`);
   }
+  if (options.everythingLooks) outfit.equip($item`black sunglasses`);
   if (location.environment === "underwater") outfit.modifier.push("+sea");
   if (((_MonodentOfTheSea$wav = waveZone()) === null || _MonodentOfTheSea$wav === void 0 ? void 0 : _MonodentOfTheSea$wav.id) === location.id && !have$R($effect`Fishy`)) {
     outfit.equip($item`Monodent of the Sea`);
@@ -28955,7 +28963,7 @@ function findDonateMonster(onlyFree) {
   var incomplete = queryEggNetIncomplete();
   var priority = queryEggNetPriority();
   if (incomplete.size === 0) return undefined;
-  var maxMonsterId = $monster`rose garden ghost`.id; // Last Update Oct 8 2026
+  var maxMonsterId = $monster`attentive demon`.id; // Last Update Dec 3 2026
   var banned = new Set([].concat(_toConsumableArray($monsters.all().filter(x => x.attributes.includes("BOSS") || x.attributes.includes("NOCOPY") || onlyFree && !x.attributes.includes("FREE"))), _toConsumableArray($monsters`quadfaerie, cursed villager, plywood cultists, barrow wraith?, Source Agent`)));
   // Find the monster that needs the most eggs, adding in a small amount of variance as a tiebreaker
   var monster = findMonster(m => m.id <= maxMonsterId && incomplete.has(m) && !banned.has(m), m => 100 - (incomplete.get(m ?? kolmafia.Monster.none) ?? 0) + (priority.get(m) ?? 0) * 1000 + Math.sin((kolmafia.toInt(kolmafia.myId()) << 5) + kolmafia.myDaycount() + m.id));
@@ -31311,7 +31319,8 @@ function sandwormSpec() {
 }
 function sandwormOutfit() {
   var spec = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : {};
-  return freeFightOutfit(sandwormSpec(spec), kolmafia.Location.none);
+  var options = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : {};
+  return freeFightOutfit(sandwormSpec(spec), $monster`giant sandworm`, options);
 }
 var DEFAULT_SANDWORM_TASK = {
   adventure: $monster`giant sandworm`,
@@ -31416,6 +31425,9 @@ var SANDWORM_TASK_DEFINITIONS = [{
   ready: () => drumMachineWorthIt() && have$R($skill`Free-For-All`),
   completed: () => have$R($effect`Everything Looks Red`),
   combat: new GarboStrategy(() => sandwormMacro().trySkill($skill`Free-For-All`)),
+  outfit: () => sandwormOutfit({}, {
+    everythingLooks: true
+  }),
   combatCount: () => !have$R($effect`Everything Looks Red`) ? 1 : 0
 }, {
   name: $item`shadow brick`.name,
@@ -31456,7 +31468,9 @@ var SANDWORM_TASK_DEFINITIONS = [{
     modes: {
       parka: "dilophosaur"
     }
-  } : {}),
+  } : {}, {
+    everythingLooks: true
+  }),
   combatCount: () => !have$R($effect`Everything Looks Yellow`) ? 1 : 0
 }];
 var SandwormTasks = [].concat(_toConsumableArray([{
@@ -34225,8 +34239,8 @@ function shouldTargetAngryTourists() {
     var _ref5 = _slicedToArray(_ref4, 2),
       monster = _ref5[0],
       rate = _ref5[1];
-    return rate * expectedDropValue(monster);
-  }) / 100;
+    return rate * expectedItemDropValue(monster);
+  });
   var familiars = menu$1({
     target: monsterRates,
     location: $location`Barf Mountain`
@@ -35534,6 +35548,8 @@ var BarfTurnTasks = [{
   combat: new GarboStrategy(() => Macro.if_(globalOptions.target, Macro.meatKill()).refractedGaze().familiarActions().duplicate().skill($skill`Fondeluge`)),
   duplicate: true,
   sobriety: "sober"
+}, {
+  everythingLooks: true
 }), wanderTask("yellow ray", {
   shirt: $items`Jurassic Parka`,
   modes: {
@@ -35546,6 +35562,8 @@ var BarfTurnTasks = [{
   combat: new GarboStrategy(() => Macro.if_(globalOptions.target, Macro.meatKill()).refractedGaze().familiarActions().duplicate().skill($skill`Spit jurassic acid`)),
   sobriety: "sober",
   duplicate: true
+}, {
+  everythingLooks: true
 }), wanderTask("freefight (no items)", () => ({
   weapon: $item`Sheriff pistol`,
   acc1: $item`Sheriff badge`,
@@ -35563,6 +35581,8 @@ var BarfTurnTasks = [{
   combat: new GarboStrategy(() => Macro.if_(globalOptions.target, Macro.meatKill()).refractedGaze().familiarActions().skill($skill`Free-For-All`)),
   sobriety: "sober",
   duplicate: true
+}, {
+  everythingLooks: true
 }), wanderTask("conditional freefight", () => ({
   offhand: guaranteedBullseye() || have$R($item`spring shoes`) ? [] : $item`Roman Candelabra`,
   acc1: $item`Everfull Dart Holster`,
@@ -35582,7 +35602,8 @@ var BarfTurnTasks = [{
     outcomes: {
       win: bullseyeChance$1,
       run: 1 - bullseyeChance$1
-    }
+    },
+    everythingLooks: true
   };
 }), wanderTask("freefight", {}, {
   name: "Heavy Rains Lightning Strike",
@@ -35609,7 +35630,8 @@ var BarfTurnTasks = [{
 }, {
   familiarOptions: {
     mode: "run"
-  }
+  },
+  everythingLooks: true
 }), {
   name: "Yachtzee (Cooldown ready)",
   ready: () => romanticMonsterImpossible(),
