@@ -5,6 +5,7 @@ import {
 } from "./tasks/itemSteal/lib";
 import { Outfit, OutfitSpec } from "grimoire-kolmafia";
 import { EmbezzlerFightsQuest } from "./tasks/embezzler";
+import { ExtrovermectinSetup } from "./tasks/extrovermectin";
 import { runGarboFreeFightQuests, runGarboQuests } from "./tasks/engine";
 import { FreeMimicEggDonationQuest } from "./tasks/freeEggDonation";
 import {
@@ -73,18 +74,14 @@ import {
   SourceTerminal,
   undelay,
 } from "libram";
-import { WanderDetails } from "garbo-lib";
+import { underwater, WanderDetails } from "garbo-lib";
 
 import { stash } from "./stash";
 import { garboAdventure, garboAdventureAuto, Macro, withMacro } from "./combat";
 import { globalOptions } from "./config";
 import { postFreeFightDailySetup } from "./dailiespost";
 
-import {
-  doingGregFight,
-  initializeExtrovermectinZones,
-  saberCrateIfSafe,
-} from "./resources/extrovermectin";
+import { doingGregFight, saberCrateIfSafe } from "./resources/extrovermectin";
 import { bestMidnightAvailable } from "./resources/gingerbread";
 import { refreshBlackRoseGardenMonsters } from "./resources/garden";
 import { shouldUnlockIngredients, tryFillLatte } from "./resources/latte";
@@ -256,9 +253,7 @@ function meatTargetSetup() {
     retrieveItem($item`LOV Enamorang`);
   }
 
-  if (doingGregFight()) {
-    initializeExtrovermectinZones();
-  }
+  runGarboQuests([ExtrovermectinSetup]);
 }
 
 function familiarSpec(underwater: boolean, fight: CopyTargetFight): OutfitSpec {
@@ -438,9 +433,7 @@ export function dailyFights(): void {
       }
 
       const location = new TargetFightRunOptions(nextFight).location;
-      const underwater = location.environment === "underwater";
-
-      const famSpec = familiarSpec(underwater, nextFight);
+      const famSpec = familiarSpec(underwater(location), nextFight);
 
       setLocation(location);
       meatTargetOutfit({ ...nextFight.spec, ...famSpec }, location).dress();

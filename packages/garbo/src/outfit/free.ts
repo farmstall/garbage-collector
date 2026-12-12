@@ -15,6 +15,7 @@ import {
   SourceTerminal,
   undelay,
 } from "libram";
+import { underwater } from "garbo-lib";
 
 import {
   FamiliarMenuOptions,
@@ -38,6 +39,7 @@ import {
 import { mimicExperienceNeeded } from "../resources/chestMimic";
 import { stillsuitBonus } from "../resources/stillsuit";
 import { globalOptions } from "../config";
+import { canOpenRedPresent } from "../familiar/lib";
 import { experienceChargingValue } from "../familiar/experienceFamiliars";
 import { shouldAvoidTemporaryCupidBowSwap } from "../familiar/toyCupidBowValue";
 
@@ -109,7 +111,7 @@ export function freeFightOutfit(
 
   if (options.everythingLooks) outfit.equip($item`black sunglasses`);
 
-  if (location.environment === "underwater") outfit.modifier.push("+sea");
+  if (underwater(location)) outfit.modifier.push("+sea");
   if (
     MonodentOfTheSea.waveZone()?.id === location.id &&
     !have($effect`Fishy`)
@@ -130,6 +132,11 @@ export function freeFightOutfit(
       outfit,
     ),
   );
+
+  // Opening a big red present grants Everything Looks Red
+  if (outfit.familiar === $familiar`Crimbo Shrub` && canOpenRedPresent()) {
+    outfit.equip($item`black sunglasses`);
+  }
   const mode =
     location === $location`The Deep Machine Tunnels`
       ? BonusEquipMode.DMT
