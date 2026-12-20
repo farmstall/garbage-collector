@@ -43,6 +43,7 @@ import {
   LogLevels,
   maxBy,
   QuestState,
+  realmAvailable,
   set,
   setDefaultMaximizeOptions,
   sinceKolmafiaRevision,
@@ -90,7 +91,7 @@ import { runGarboFarmQuests, runGarboQuests } from "./tasks/engine";
 const TICKET_MAX_PRICE = 500000;
 
 function ensureBarfAccess() {
-  if (!(get("stenchAirportAlways") || get("_stenchAirportToday"))) {
+  if (!realmAvailable("stench")) {
     const ticket = $item`one-day ticket to Dinseylandfill`;
     acquire(1, ticket, TICKET_MAX_PRICE, true);
     use(ticket);
@@ -536,7 +537,7 @@ export function main(argString = ""): void {
           // 1. make an outfit (amulet coin, pantogram, etc), misc other stuff (VYKEA, songboom, robortender drinks)
           dailySetup();
 
-          const preventEquip = $items`broken champagne bottle, Spooky Putty snake, Spooky Putty mitre, Spooky Putty leotard, Spooky Putty ball, papier-mitre, papier-mâchéte, papier-mâchine gun, papier-masque, papier-mâchuridars, smoke ball, stinky fannypack, dice-shaped backpack, Amulet of Perpetual Darkness, fiberglass foil`;
+          const preventEquip = $items`broken champagne bottle, Spooky Putty snake, Spooky Putty mitre, Spooky Putty leotard, Spooky Putty ball, papier-mitre, papier-mâchéte, papier-mâchine gun, papier-masque, papier-mâchuridars, smoke ball, stinky fannypack, dice-shaped backpack, Amulet of Perpetual Darkness, fiberglass foil, familiar shackle`;
           if (isQuickGear()) {
             // Brimstone equipment explodes the number of maximize combinations
             preventEquip.push(
