@@ -19544,9 +19544,6 @@ function yachtzeeFactory(type, locationSkiplist, options) {
   return [];
 }
 
-function sober$1() {
-  return kolmafia.myInebriety() <= kolmafia.inebrietyLimit() + (kolmafia.myFamiliar() === $familiar`Stooper` ? -1 : 0);
-}
 var wanderFactories = [defaultFactory, itemDropFactory, lovebugsFactory, guzzlrFactory, eightbitFactory, gingerbreadFactory, ultraRareFactory, cookbookbatQuestFactory, bofaFactory, pearlFactory, yachtzeeFactory];
 function zoneAverageMonsterValue(location, monsterBonusValues, monsterItemValues) {
   var rates = kolmafia.appearanceRates(location, true);
@@ -19891,14 +19888,12 @@ var WandererManager = /*#__PURE__*/function () {
         },
         draggableFight = _ref5.draggableFight,
         options = _ref5.options;
-      var _options$drunkSafe = options.drunkSafe,
-        drunkSafe = _options$drunkSafe === void 0 ? true : _options$drunkSafe,
-        _options$allowEquipme = options.allowEquipment,
+      var _options$allowEquipme = options.allowEquipment,
         allowEquipment = _options$allowEquipme === void 0 ? false : _options$allowEquipme;
       var newKey = `${kolmafia.myTotalTurnsSpent()};${kolmafia.totalTurnsPlayed()};${get$2("familiarSweat")}`;
       if (this.cacheKey !== newKey) this.clear();
       this.cacheKey = newKey;
-      return sober$1() || !drunkSafe ? (_this$targets = this.targets)[_ref6 = `${draggableFight}:${allowEquipment}`] ?? (_this$targets[_ref6] = this.resolveTarget(wanderer)) : this.resolveTarget(wanderer);
+      return (_this$targets = this.targets)[_ref6 = `${draggableFight}:${allowEquipment}`] ?? (_this$targets[_ref6] = this.resolveTarget(wanderer));
     }
     /**
      * Uncached computation of optimal wanderer target.
@@ -19910,17 +19905,9 @@ var WandererManager = /*#__PURE__*/function () {
           wanderer
         } : wanderer,
         draggableFight = _ref7.wanderer,
-        _ref7$drunkSafe = _ref7.drunkSafe,
-        drunkSafe = _ref7$drunkSafe === void 0 ? true : _ref7$drunkSafe,
         _ref7$allowEquipment = _ref7.allowEquipment,
         allowEquipment = _ref7$allowEquipment === void 0 ? false : _ref7$allowEquipment;
-      return sober$1() || !drunkSafe ? wanderWhere(this.options, draggableFight, [], allowEquipment ? [] : _toConsumableArray(this.equipment.keys())) : {
-        location: $location`Drunken Stupor`,
-        peridotMonster: $monster.none,
-        familiar: $familiar`none`,
-        useRefractedGaze: false,
-        useFeesh: false
-      };
+      return wanderWhere(this.options, draggableFight, [], allowEquipment ? [] : _toConsumableArray(this.equipment.keys()));
     }
   }, {
     key: "getChoices",
@@ -20576,7 +20563,7 @@ function checkGithubVersion() {
       // Query GitHub for latest release commit
       var gitBranches = JSON.parse(gitData);
       var releaseSHA = (_gitBranches$find = gitBranches.find(branchInfo => branchInfo.name === "release")) === null || _gitBranches$find === void 0 || (_gitBranches$find = _gitBranches$find.commit) === null || _gitBranches$find === void 0 ? void 0 : _gitBranches$find.sha;
-      kolmafia.print(`Local Version: ${localSHA} (built from ${"main"}@${"942e06be6a8ce65aac17c6fae5b8bf252c1a58fc"})`);
+      kolmafia.print(`Local Version: ${localSHA} (built from ${"main"}@${"b4961a194607cdadde7dc303b71afc8cbb6ebe4b"})`);
       if (releaseSHA === localSHA) {
         kolmafia.print("Garbo is up to date!", HIGHLIGHT);
       } else if (releaseSHA === undefined) {
@@ -32632,7 +32619,7 @@ function estimatedAttunementTentacles() {
 }
 
 var photoBoothItems = $items`Sheriff badge, Sheriff pistol, Sheriff moustache, feather boa, oversized monocle on a stick, fake huge beard`;
-var closetItems = $items`4-d camera, sand dollar, unfinished ice sculpture`;
+var closetItems = $items`4-d camera, sand dollar, unfinished ice sculpture, black label, jar of swamp honey, Special Seasoning, twist of lime, Swizzler`;
 var retrieveItems = $items`Half a Purse, seal tooth, The Jokester's gun`;
 var latteRefreshed = false;
 var snojoConfigured = false;
@@ -35610,6 +35597,9 @@ function digitizeMacros(prepend) {
 var mimicSpec = () => get$2("_mimicEggsObtained") < 11 && $familiar`Chest Mimic`.experience > (wanderingCopytargetsRemaining() === 1 ? 50 : (11 - get$2("_mimicEggsObtained")) * 50) ? {
   familiar: $familiar`Chest Mimic`
 } : {};
+var wineglassSpec = () => sober() ? {} : {
+  offhand: $item`Drunkula's wineglass`
+};
 var digitizedTarget = () => have$K() && getDigitizeMonster() === globalOptions.target;
 var BarfTurnTasks = [{
   name: "Latte",
@@ -35671,10 +35661,7 @@ var BarfTurnTasks = [{
   // Ghost fights are currently hard
   // and they resist physical attacks!
   sobriety: "sober"
-}, wanderTask(() => ({
-  wanderer: "wanderer",
-  drunkSafe: !isGhost()
-}), () => ({
+}, wanderTask("wanderer", () => ({
   equip: [$item`"I Voted!" sticker`].concat(_toConsumableArray(!sober() && !isGhost() ? $items`Drunkula's wineglass` : []), _toConsumableArray(!have$R($item`mutant crown`) && isMutant() ? $items`mutant arm, mutant legs`.filter(i => have$R(i)) : []))
 }), {
   name: "Vote Wanderer",
@@ -35715,7 +35702,7 @@ var BarfTurnTasks = [{
   completed: () => get("Digitize Monster") > 0,
   outfit: _ref8 => {
     var adventure = _ref8.adventure;
-    return digitizedTarget() ? meatTargetOutfit(mimicSpec(), adventure) : freeFightOutfit(undefined, adventure);
+    return digitizedTarget() ? meatTargetOutfit(_objectSpread2(_objectSpread2({}, mimicSpec()), wineglassSpec()), adventure) : freeFightOutfit(wineglassSpec(), adventure);
   },
   do: _ref9 => {
     var adventure = _ref9.adventure;
@@ -35742,7 +35729,7 @@ var BarfTurnTasks = [{
   completed: () => turnsUntilNextWeekFight() > 0,
   outfit: _ref1 => {
     var adventure = _ref1.adventure;
-    return clubIntoNextWeekMonster() === globalOptions.target ? meatTargetOutfit(mimicSpec(), adventure) : freeFightOutfit({}, adventure);
+    return clubIntoNextWeekMonster() === globalOptions.target ? meatTargetOutfit(_objectSpread2(_objectSpread2({}, mimicSpec()), wineglassSpec()), adventure) : freeFightOutfit(wineglassSpec(), adventure);
   },
   do: _ref10 => {
     var adventure = _ref10.adventure;
@@ -35757,18 +35744,24 @@ var BarfTurnTasks = [{
     var _LegendarySealClubbin;
     return !((_LegendarySealClubbin = clubIntoNextWeekMonster()) !== null && _LegendarySealClubbin !== void 0 && _LegendarySealClubbin.attributes.includes("FREE"));
   }
-}, wanderTask("wanderer", {
+}, wanderTask("wanderer", () => sober() ? {
   offhand: $item`Kramco Sausage-o-Matic™`
+} : {
+  offhand: $item`Drunkula's wineglass`,
+  familiar: $familiar`Left-Hand Man`,
+  famequip: $item`Kramco Sausage-o-Matic™`
 }, {
   name: "Guaranteed Kramco",
   ready: () => romanticMonsterImpossible(),
-  completed: () => !kramcoGuaranteed()
+  completed: () => !kramcoGuaranteed(),
+  sobriety: () => have$R($familiar`Left-Hand Man`) ? undefined : "sober"
 }), wanderTask("wanderer", {
   offhand: $item`cursed magnifying glass`
 }, {
   name: "Void Monster",
   ready: () => have$R($item`cursed magnifying glass`) && get$2("_voidFreeFights") < 5,
-  completed: () => get$2("cursedMagnifyingGlassCount") !== 13
+  completed: () => get$2("cursedMagnifyingGlassCount") !== 13,
+  sobriety: "sober"
 }), {
   name: "Envyfish Egg",
   adventure: () => globalOptions.target,
@@ -35847,7 +35840,8 @@ var BarfTurnTasks = [{
   ready: () => have$R($skill`Lightning Strike`) && kolmafia.myLightning() >= 20,
   completed: () => kolmafia.myLightning() < 20,
   combat: new GarboStrategy(() => Macro.if_(globalOptions.target, Macro.meatKill()).refractedGaze().familiarActions().skill($skill`Lightning Strike`)),
-  duplicate: true
+  duplicate: true,
+  sobriety: "sober"
 }), wanderTask("yellow ray", {}, {
   name: "Shocking Lick",
   ready: () => romanticMonsterImpossible(),
